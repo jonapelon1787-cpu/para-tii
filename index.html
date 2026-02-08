@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para ti 💜</title>
+
+<style>
+body {
+    background:
+        linear-gradient(rgba(58,12,163,0.6), rgba(114,9,183,0.6)),
+        url("fondo.jpg") center/cover no-repeat fixed;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* SOBRE */
+.sobre {
+    width: 330px;
+    height: 220px;
+    background: linear-gradient(135deg, #7209b7, #f72585);
+    position: relative;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.sobre::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #560bad, #b5179e);
+    clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 14px;
+}
+
+.sobre h2 {
+    position: absolute;
+    bottom: 18px;
+    width: 100%;
+    text-align: center;
+    color: #fff;
+}
+
+/* CARTA */
+.carta {
+    width: 90%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.92);
+    padding: 28px;
+    border-radius: 24px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.45);
+    text-align: center;
+    display: none;
+    z-index: 2;
+}
+
+/* CONTADOR */
+.contador {
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+    color: #3a0ca3;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.contador span {
+    display: block;
+    font-weight: bold;
+}
+
+/* TEXTO */
+.texto {
+    min-height: 110px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #3a0ca3;
+}
+
+/* BOTONES */
+button {
+    background: linear-gradient(135deg, #f72585, #7209b7);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 30px;
+    margin: 6px;
+    cursor: pointer;
+}
+
+.musica-btn {
+    background: linear-gradient(135deg, #4361ee, #4cc9f0);
+    font-size: 12px;
+}
+
+/* CUPÓN */
+.cupon {
+    border: 2px dashed #f72585;
+    background: linear-gradient(135deg, #f3e8ff, #e0c3fc);
+    border-radius: 18px;
+    padding: 18px;
+    margin-top: 15px;
+    color: #3a0ca3;
+}
+
+/* EFECTOS */
+.corazon {
+    position: fixed;
+    bottom: -20px;
+    animation: flotar 6s linear forwards;
+}
+
+.confeti {
+    position: fixed;
+    top: -20px;
+    animation: caer 4s linear forwards;
+    z-index: 999;
+}
+
+@keyframes flotar {
+    to { transform: translateY(-110vh); opacity: 0; }
+}
+
+@keyframes caer {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="musica" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<div class="sobre" onclick="abrirCarta()">
+    <h2>💌 Ábreme</h2>
+</div>
+
+<div class="carta" id="carta">
+    <div id="contador" class="contador" onclick="toggleContadorSecreto()"></div>
+    <div id="contadorSecreto" class="contador" style="display:none;"></div>
+
+    <div id="contenido" class="texto"></div>
+    <div id="opciones"></div>
+    <div id="cupon"></div>
+
+    <button class="musica-btn" onclick="toggleMusica()">🎶 Música</button>
+</div>
+
+<script>
+/* FECHAS */
+const fechaEnamoramiento = new Date("2025-10-02T00:00:00");
+const fechaNoviosReal = new Date("2026-01-02T00:00:00");
+
+/* MÚSICA */
+const BPM = 72;
+let musicaActiva = false;
+let intervaloConfeti = null;
+
+/* CONTADOR PRINCIPAL */
+function actualizarContador() {
+    const ahora = new Date();
+    const diff = Math.abs(ahora - fechaEnamoramiento);
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000 % 24);
+    const m = Math.floor(diff / 60000 % 60);
+    const s = Math.floor(diff / 1000 % 60);
+
+    document.getElementById("contador").innerHTML =
+        `💞 el tiempo que llevo enamorándome de ti:
+         <span>${d} días · ${h} h · ${m} min · ${s} s</span>`;
+}
+
+/* CONTADOR SECRETO */
+let secretoActivo = false;
+let intervaloSecreto = null;
+
+function actualizarContadorSecreto() {
+    const ahora = new Date();
+    const diff = ahora - fechaNoviosReal;
+
+    if (diff < 0) {
+        document.getElementById("contadorSecreto").innerHTML =
+            "🔐 Aún no llega nuestro día oficial 💜";
+        return;
+    }
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000 % 24);
+    const m = Math.floor(diff / 60000 % 60);
+    const s = Math.floor(diff / 1000 % 60);
+
+    document.getElementById("contadorSecreto").innerHTML =
+        `💜 Tiempo oficial como novios:
+         <span>${d} días · ${h} h · ${m} min · ${s} s</span>`;
+}
+
+function toggleContadorSecreto() {
+    const c = document.getElementById("contadorSecreto");
+
+    if (!secretoActivo) {
+        c.style.display = "block";
+        actualizarContadorSecreto();
+        intervaloSecreto = setInterval(actualizarContadorSecreto, 1000);
+    } else {
+        c.style.display = "none";
+        clearInterval(intervaloSecreto);
+    }
+
+    secretoActivo = !secretoActivo;
+}
+
+/* ABRIR CARTA */
+function abrirCarta() {
+    document.querySelector(".sobre").style.display = "none";
+    document.getElementById("carta").style.display = "block";
+
+    const audio = document.getElementById("musica");
+    audio.volume = 0.45;
+    musicaActiva = false; // 👈 NO reproducimos aquí
+
+    inicio();
+    actualizarContador();
+    setInterval(actualizarContador, 1000);
+    setInterval(crearCorazon, 900);
+}
+
+
+/* TEXTO */
+function escribirTexto(texto, callback) {
+    const c = document.getElementById("contenido");
+    c.innerHTML = "";
+    let i = 0;
+    const int = setInterval(() => {
+        c.innerHTML += texto.charAt(i++);
+        if (i >= texto.length) {
+            clearInterval(int);
+            callback && callback();
+        }
+    }, 45);
+}
+
+/* MÚSICA */
+function toggleMusica() {
+    const a = document.getElementById("musica");
+
+    if (!musicaActiva) {
+        a.volume = 0.45;
+        a.play().then(() => {
+            iniciarConfetiRitmo();
+            musicaActiva = true;
+        }).catch(() => {
+            console.log("El navegador bloqueó el audio");
+        });
+    } else {
+        a.pause();
+        detenerConfetiRitmo();
+        musicaActiva = false;
+    }
+}
+
+/* EFECTOS */
+function crearCorazon() {
+    const c = document.createElement("div");
+    c.className = "corazon";
+    c.innerHTML = "💜";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.fontSize = (16 + Math.random() * 18) + "px";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 6000);
+}
+
+function crearConfeti() {
+    const c = document.createElement("div");
+    c.className = "confeti";
+    c.innerHTML = Math.random() > 0.5 ? "💜" : "🎉";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.fontSize = (16 + Math.random() * 14) + "px";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+}
+
+function iniciarConfetiRitmo() {
+    const intervalo = 60000 / BPM;
+    intervaloConfeti = setInterval(crearConfeti, intervalo);
+}
+
+function detenerConfetiRitmo() {
+    clearInterval(intervaloConfeti);
+}
+
+/* HISTORIA */
+function inicio() {
+    escribirTexto(
+        "Hola\n\nNiña esta carta es para ti ❤️",
+        () => document.getElementById("opciones").innerHTML =
+            `<button onclick="continuar()">Seguir leyendo 💌</button>`
+    );
+}
+
+function continuar() {
+    escribirTexto(
+        "Sé que no soy el más creativo pero espero y te guste.\n\nTE AMO MI NIÑA 💜",
+        () => document.getElementById("opciones").innerHTML =
+            `<button onclick="confesion()">Seguir 💌</button>`
+    );
+}
+
+function confesion() {
+    escribirTexto(
+        "Cada momento contigo es especial... \n\n y por eso te queria preguntar  \n\n¿Quieres ser mi San Valentín para siempre? 💜❤️",
+        () => document.getElementById("opciones").innerHTML =
+            `<button onclick="respuestaSi()">Sí 💖</button>
+             <button onclick="respuestaNo()">No, te odioo 🤍</button>`
+    );
+}
+
+function respuestaSi() {
+    escribirTexto(
+        "Entonces queda sellado niña 💜✨\n\nSiempre te voy a amar con toda mi alma...",
+        () => {
+            document.getElementById("opciones").innerHTML = "";
+            document.getElementById("cupon").innerHTML = `
+            <div class="cupon">
+                <h3>🎟️ CUPÓN ESPECIAL 🎟️</h3>
+                <p>💖 Puedes pedirme lo que quieras</p>
+                <p>💙 y una cita donde tú elijas</p>
+                <em>Válido para siempre mi niña 💜</em>
+            </div>`;
+            for (let i = 0; i < 30; i++) crearConfeti();
+            iniciarConfetiRitmo();
+        }
+    );
+}
+
+function respuestaNo() {
+    escribirTexto("Eso no estaba en el guion niña, ahi ponle que si andale no seas mala ");
+}
+</script>
+
+</body>
+</html>
